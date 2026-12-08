@@ -2,7 +2,7 @@ name: Update Tanks Data
 
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,9 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run Lesta API fetcher
-        env:
-          LESTA_APP_ID: ${{ secrets.LESTA_APP_ID }}
+      - name: Update tanks JSON
         run: python update_data.py
       - name: Commit updated JSON
         run: |
