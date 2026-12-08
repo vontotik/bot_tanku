@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Топ танков 10–11 уровня | Мир Танков</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-hover: #212631;
+      --accent: #ff6b00;
+      --text: #f1f3f5;
+      --muted: #8b949e;
+      --border: #2a303c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 20px; font-weight: 700; }
+    .updated { font-size: 12px; color: var(--muted); }
+    .controls { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .row-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input { flex: 1; min-width: 160px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .tank-card {
+      display: grid; grid-template-columns: 32px 56px 1fr auto; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; cursor: pointer; transition: 0.15s;
+    }
+    .tank-card:hover { background: var(--card-hover); border-color: #3e4656; }
+    .rank { font-weight: 800; color: var(--muted); font-size: 14px; text-align: center; }
+    .rank.top3 { color: var(--accent); }
+    .tank-icon { width: 56px; height: 36px; object-fit: contain; }
+    .tank-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .tier-badge {
+      font-size: 11px; padding: 2px 6px; border-radius: 6px;
+      background: #2b313e; color: #ffd166; font-weight: 700;
+    }
+    .tank-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stat-main { text-align: right; }
+    .stat-val { font-size: 16px; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+
+    /* Модальное окно с историей и ТТХ танка */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 480px; width: 100%; padding: 20px; position: relative;
+    }
+    .close-btn {
+      position: absolute; top: 14px; right: 16px; background: none; border: none;
+      color: var(--muted); font-size: 22px; cursor: pointer;
+    }
+    .modal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .modal-head img { width: 84px; height: 54px; object-fit: contain; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .stat-box { background: var(--bg); padding: 10px; border-radius: 10px; text-align: center; }
+    .stat-box b { display: block; font-size: 15px; color: var(--accent); }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+    .desc { font-size: 13px; line-height: 1.5; color: #cdd3dc; max-height: 180px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Топ танков X–XI уровня</h1>
+    <span class="updated" id="updatedAt">Обновлено сегодня</span>
+  </header>
+
+  <div class="controls">
+    <div class="tabs">
+      <div class="tab active" onclick="setTier('all', this)">Все (X–XI)</div>
+      <div class="tab" onclick="setTier(10, this)">X уровень</div>
+      <div class="tab" onclick="setTier(11, this)">XI уровень</div>
+    </div>
+    <div class="row-filters">
+      <input type="text" id="search" placeholder="Поиск танка..." oninput="render()">
+      <select id="typeFilter" onchange="render()">
+        <option value="all">Все классы</option>
+        <option value="heavyTank">Тяжёлые (ТТ)</option>
+        <option value="mediumTank">Средние (СТ)</option>
+        <option value="AT-SPG">ПТ-САУ</option>
+        <option value="lightTank">Лёгкие (ЛТ)</option>
+      </select>
+      <select id="sortBy" onchange="render()">
+        <option value="dmg">По среднему урону</option>
+        <option value="wr">По % побед</option>
+        <option value="moe">По 3 отметкам</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="list" id="tankList"></div>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">&times;</button>
+    <div class="modal-head">
+      <img id="mIcon" src="" alt="">
+      <div>
+        <h2 id="mName" style="font-size:18px;"></h2>
+        <div id="mMeta" style="font-size:13px; color:var(--muted); margin-top:4px;"></div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><b id="mDmg"></b><span>Ср. урон</span></div>
+      <div class="stat-box"><b id="mWr"></b><span>Победы</span></div>
+      <div class="stat-box"><b id="mMoe"></b><span>3 отметки</span></div>
+    </div>
+    <div class="desc" id="mDesc"></div>
+  </div>
+</div>
+
+<script>
+  // Инициализация Telegram Mini App
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+
+  const TYPE_NAMES = { heavyTank: 'ТТ', mediumTank: 'СТ', 'AT-SPG': 'ПТ-САУ', lightTank: 'ЛТ', SPG: 'САУ' };
+  let currentTier = 'all';
+
+  // Стартовый набор данных (подменится из tanks.json после запуска GitHub Actions)
+  let tanks = [
+    { name: "BZT-70", tier: 11, type: "heavyTank", nation: "Китай", dmg: 3120, wr: 54.4, moe: 5350, icon: "", desc: "Тяжёлый танк XI уровня с рекордным разовым уроном более 1000 единиц и электромашинным усилителем." },
+    { name: "Объект 279", tier: 11, type: "heavyTank", nation: "СССР", dmg: 3040, wr: 54.1, moe: 5180, icon: "", desc: "Танк прорыва XI уровня с 560 ед. разового урона и центробежным нагнетателем, ускоряющим перезарядку после попаданий." },
+    { name: "MBT-B", tier: 11, type: "heavyTank", nation: "США", dmg: 2980, wr: 53.2, moe: 5100, icon: "", desc: "Динамичный тяжёлый танк XI уровня с барабаном на 4 снаряда и электромагнитным реле ускоренной зарядки." },
+    { name: "Champion", tier: 11, type: "heavyTank", nation: "Великобритания", dmg: 2910, wr: 53.6, moe: 4990, icon: "", desc: "Британский тяжёлый танк XI уровня с крепкой лобовой бронёй и 152-мм орудием." },
+    { name: "Объект 279 (р)", tier: 10, type: "heavyTank", nation: "СССР", dmg: 2680, wr: 54.2, moe: 4650, icon: "", desc: "Опытный четырёхгусеничный тяжёлый танк, разработанный в 1957–1959 годах в Ленинграде для действий в условиях ядерного взрыва." },
+    { name: "Leopard 1", tier: 10, type: "mediumTank", nation: "Германия", dmg: 2430, wr: 50.6, moe: 4280, icon: "", desc: "Основной боевой танк ФРГ, принятый на вооружение в 1965 году. Отличается высокой подвижностью и точным орудием." },
+    { name: "Объект 268/4", tier: 10, type: "AT-SPG", nation: "СССР", dmg: 2370, wr: 52.3, moe: 4010, icon: "", desc: "Проект штурмовой ПТ-САУ с кормовым расположением боевого отделения на базе тяжёлого танка Т-10." }
+  ];
+
+  // Пытаемся загрузить свежий tanks.json, если он уже сгенерирован
+  fetch('tanks.json?v=' + Date.now())
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.tanks && data.tanks.length) {
+        tanks = data.tanks;
+        if (data.updated_at) document.getElementById('updatedAt').textContent = 'Обновлено: ' + data.updated_at;
+        render();
+      }
+    }).catch(() => {});
+
+  function setTier(tier, el) {
+    currentTier = tier;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  }
+
+  function render() {
+    const q = document.getElementById('search').value.toLowerCase().trim();
+    const type = document.getElementById('typeFilter').value;
+    const sort = document.getElementById('sortBy').value;
+    const labels = { dmg: 'ср. урон', wr: 'побед', moe: '3 отметки' };
+
+    const list = tanks
+      .filter(t => (currentTier === 'all' || t.tier === currentTier)
+        && (type === 'all' || t.type === type)
+        && t.name.toLowerCase().includes(q))
+      .sort((a, b) => (b[sort] || 0) - (a[sort] || 0));
+
+    document.getElementById('tankList').innerHTML = list.map((t, i) => {
+      const val = sort === 'wr' ? (t.wr + '%') : (t[sort] || '—');
+      const img = t.icon ? `<img class="tank-icon" src="${t.icon}" alt="">` : `<div class="tank-icon" style="background:#232834;border-radius:6px;"></div>`;
+      return `
+        <div class="tank-card" onclick='openModal(${JSON.stringify(t).replace(/'/g, "&#39;")})'>
+          <div class="rank ${i < 3 ? 'top3' : ''}">#${i + 1}</div>
+          ${img}
+          <div>
+            <div class="tank-title">${t.name} <span class="tier-badge">${t.tier === 11 ? 'XI' : 'X'}</span></div>
+            <div class="tank-sub">${TYPE_NAMES[t.type] || t.type} · ${t.nation || ''}</div>
+          </div>
+          <div class="stat-main">
+            <div class="stat-val">${val}</div>
+            <div class="stat-lbl">${labels[sort]}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openModal(t) {
+    document.getElementById('mName').textContent = t.name;
+    document.getElementById('mMeta').textContent = `${t.tier} уровень · ${TYPE_NAMES[t.type] || t.type} · ${t.nation || ''}`;
+    document.getElementById('mDmg').textContent = t.dmg || '—';
+    document.getElementById('mWr').textContent = t.wr ? t.wr + '%' : '—';
+    document.getElementById('mMoe').textContent = t.moe || '—';
+    document.getElementById('mDesc').textContent = t.desc || 'Описание отсутствует в справочнике.';
+    const img = document.getElementById('mIcon');
+    if (t.icon) { img.src = t.icon; img.style.display = 'block'; } else { img.style.display = 'none'; }
+    document.getElementById('modalBg').style.display = 'flex';
+  }
+
+  function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+  render();
+</script>
+</body>
+        </html>
+        
