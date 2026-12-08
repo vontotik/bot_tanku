@@ -3,440 +3,179 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Топ танков X–XI & Игроки</title>
+  <title>Мир Танков · X–XI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-base: #07090e;
-      --glass-bg: rgba(255, 255, 255, 0.065);
-      --glass-bg-strong: rgba(28, 33, 46, 0.72);
-      --glass-hover: rgba(255, 255, 255, 0.11);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.32);
-      --accent-blue: #3898ff;
-      --accent-orange: #ff8a2b;
-      --accent-green: #34d399;
+      --bg: #07090e;
+      --glass: rgba(255, 255, 255, 0.07);
+      --glass-strong: rgba(24, 29, 42, 0.85);
+      --border: rgba(255, 255, 255, 0.15);
+      --highlight: rgba(255, 255, 255, 0.32);
+      --blue: #3898ff;
+      --orange: #ff8a2b;
+      --green: #34d399;
       --text: #f5f7fa;
-      --muted: rgba(235, 240, 250, 0.58);
-      --blur: blur(26px) saturate(185%);
+      --muted: rgba(235, 240, 250, 0.6);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg-base);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 152, 255, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(255, 120, 40, 0.22), transparent 45%),
+        #07090e;
       color: var(--text);
       min-height: 100vh;
       padding: 16px 16px 96px;
-      overflow-x: hidden;
-      position: relative;
     }
-
-    /* Живой градиентный фон под стеклом (iOS 26 Liquid Glass) */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(56, 152, 255, 0.28), transparent 45%),
-        radial-gradient(circle at 85% 22%, rgba(255, 120, 40, 0.22), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(99, 102, 241, 0.22), transparent 50%),
-        #07090e;
-    }
-
     .wrap { max-width: 860px; margin: 0 auto; }
-
-    /* Стеклянный контейнер */
     .glass {
-      background: var(--glass-bg);
-      backdrop-filter: var(--blur);
-      -webkit-backdrop-filter: var(--blur);
-      border: 1px solid var(--glass-border);
-      border-top-color: var(--glass-highlight);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border);
+      border-top-color: var(--highlight);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    h1 { font-size: 21px; font-weight: 700; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); padding: 6px 12px; border-radius: 999px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
-      background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.78) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .update-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      box-shadow: 0 0 10px var(--accent-green);
-    }
-
-    /* Главный переключатель разделов (Liquid Segmented Control) */
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 5px;
-      border-radius: 18px;
-      margin-bottom: 16px;
-    }
-
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 18px; margin-bottom: 14px; }
     .mode-btn {
-      padding: 11px 12px;
-      border: none;
-      border-radius: 13px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.22s ease;
+      padding: 11px; border: none; border-radius: 13px; background: transparent;
+      color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer;
     }
+    .mode-btn.active { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
-    .mode-btn.active {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-
-    /* Фильтры топа */
-    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-
-    .tier-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 4px;
-      border-radius: 15px;
-    }
-
-    .tab {
-      padding: 9px;
-      border-radius: 11px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .tab.active {
-      background: linear-gradient(180deg, rgba(56, 152, 255, 0.85), rgba(30, 115, 230, 0.85));
-      color: #fff;
-      box-shadow: 0 4px 15px rgba(56, 152, 255, 0.38), inset 0 1px 0 rgba(255,255,255,0.4);
-    }
+    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .tier-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 15px; }
+    .tab { padding: 9px; border-radius: 11px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .tab.active { background: var(--blue); color: #fff; }
 
     .row-filters { display: flex; gap: 8px; flex-wrap: wrap; }
-
     input, select {
-      background: rgba(255, 255, 255, 0.07);
-      backdrop-filter: var(--blur);
-      -webkit-backdrop-filter: var(--blur);
-      color: var(--text);
-      border: 1px solid var(--glass-border);
-      border-top-color: rgba(255, 255, 255, 0.24);
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      outline: none;
+      background: rgba(255, 255, 255, 0.08); color: var(--text);
+      border: 1px solid var(--border); padding: 11px 13px; border-radius: 14px; font-size: 14px; outline: none;
     }
-
-    input::placeholder { color: var(--muted); }
-    input { flex: 1; min-width: 150px; }
+    input { flex: 1; min-width: 140px; }
     select option { background: #141822; color: #fff; }
 
-    /* Карточки танков */
     .list { display: flex; flex-direction: column; gap: 9px; }
-
     .tank-card {
-      display: grid;
-      grid-template-columns: 34px 1fr auto;
-      align-items: center;
-      gap: 12px;
-      border-radius: 18px;
-      padding: 13px 15px;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
+      display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px;
+      border-radius: 18px; padding: 13px 15px; cursor: pointer;
     }
-
-    .tank-card:active { transform: scale(0.985); background: var(--glass-hover); }
-
     .rank { font-weight: 800; color: var(--muted); font-size: 14px; text-align: center; }
-    .rank.top3 { color: var(--accent-orange); text-shadow: 0 0 12px rgba(255, 138, 43, 0.45); }
-
+    .rank.top3 { color: var(--orange); }
     .tank-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 7px; }
-
-    .tier-badge {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 8px;
-      background: rgba(255, 209, 102, 0.16);
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      color: #ffd166;
-      font-weight: 700;
+    .badge {
+      font-size: 11px; padding: 2px 7px; border-radius: 8px;
+      background: rgba(255, 209, 102, 0.16); border: 1px solid rgba(255, 209, 102, 0.35); color: #ffd166;
     }
-
     .tank-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .stat-main { text-align: right; }
     .stat-val { font-size: 16px; font-weight: 800; }
     .stat-lbl { font-size: 11px; color: var(--muted); }
 
-    /* Раздел поиска игрока по нику */
-    .player-box {
-      border-radius: 22px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
+    .player-box { border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .search-row { display: flex; gap: 8px; }
-
     .action-btn {
-      padding: 11px 18px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      background: linear-gradient(180deg, rgba(56, 152, 255, 0.9), rgba(28, 110, 225, 0.9));
-      color: #fff;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(56, 152, 255, 0.35);
-      white-space: nowrap;
+      padding: 11px 18px; border-radius: 14px; border: 1px solid var(--highlight);
+      background: var(--blue); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
     }
-
-    .action-btn:active { transform: scale(0.97); }
-
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      font-size: 12px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .player-card {
-      border-radius: 20px;
-      padding: 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--glass-border);
-    }
-
-    .player-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .wn8-badge {
-      padding: 4px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(52, 211, 153, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      color: var(--accent-green);
-    }
-
-    .p-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .p-stat {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .p-stat b { display: block; font-size: 15px; color: #fff; }
+    .chip { font-size: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); border: 1px solid var(--border); cursor: pointer; }
+    .player-card { border-radius: 18px; padding: 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); }
+    .player-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .wn8-badge { padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: rgba(52, 211, 153, 0.18); color: var(--green); }
+    .p-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .p-stat { background: rgba(0, 0, 0, 0.28); border-radius: 13px; padding: 10px 6px; text-align: center; }
+    .p-stat b { display: block; font-size: 15px; }
     .p-stat span { font-size: 11px; color: var(--muted); }
-
     .ext-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ext-link {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      padding: 10px;
-      border-radius: 13px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: block; text-align: center; text-decoration: none; padding: 10px; border-radius: 13px;
+      font-size: 13px; font-weight: 600; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border);
     }
 
-    /* Нижняя стеклянная кнопка в стиле Telegram */
-    .tg-bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 12px 16px 18px;
-      background: linear-gradient(transparent, rgba(7, 9, 14, 0.88) 40%);
-      display: flex;
-      justify-content: center;
-      z-index: 50;
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px;
+      background: linear-gradient(transparent, rgba(7, 9, 14, 0.92) 40%);
+      display: flex; justify-content: center; z-index: 40;
     }
-
     .tg-btn {
-      width: 100%;
-      max-width: 860px;
-      padding: 14px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      background: linear-gradient(180deg, rgba(56, 152, 255, 0.88), rgba(28, 108, 224, 0.88));
-      backdrop-filter: var(--blur);
-      -webkit-backdrop-filter: var(--blur);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 8px 28px rgba(36, 129, 204, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      width: 100%; max-width: 860px; padding: 14px; border-radius: 16px;
+      border: 1px solid var(--highlight); background: var(--blue);
+      color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
     }
 
-    .tg-btn:active { transform: scale(0.98); }
-
-    /* Стеклянное модальное окно */
     .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 10, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      display: none; position: fixed; inset: 0; background: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
-
     .modal {
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-top-color: rgba(255, 255, 255, 0.4);
-      border-radius: 24px;
-      max-width: 460px;
-      width: 100%;
-      padding: 22px;
-      position: relative;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      background: var(--glass-strong); border: 1px solid var(--highlight);
+      border-radius: 24px; max-width: 440px; width: 100%; padding: 22px; position: relative;
     }
-
     .close-btn {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
-      border: none;
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
+      position: absolute; top: 14px; right: 16px; width: 30px; height: 30px;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.14); border: none; color: #fff; font-size: 18px; cursor: pointer;
     }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 11px 8px;
-      border-radius: 14px;
-      text-align: center;
-    }
-    .stat-box b { display: block; font-size: 16px; color: var(--accent-orange); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .stat-box { background: rgba(255, 255, 255, 0.06); padding: 10px 6px; border-radius: 14px; text-align: center; }
+    .stat-box b { display: block; font-size: 15px; color: var(--orange); }
     .stat-box span { font-size: 11px; color: var(--muted); }
-    .desc { font-size: 13px; line-height: 1.55; color: rgba(245, 247, 250, 0.85); }
+    .desc { font-size: 13px; line-height: 1.5; color: rgba(245, 247, 250, 0.85); }
   </style>
 </head>
 <body>
-<div class="ambient-bg"></div>
-
 <div class="wrap">
   <header>
     <h1>Мир Танков · X–XI</h1>
-    <div class="update-pill glass">
-      <span class="dot"></span>
-      <span id="updateTimer">Обновлено: только что</span>
-    </div>
+    <div class="pill glass"><span class="dot"></span><span id="updateTimer">Обновлено: только что</span></div>
   </header>
 
   <div class="mode-switch glass">
-    <button class="mode-btn active" id="btnModeTanks" onclick="switchMode('tanks')">Топ техники</button>
-    <button class="mode-btn" id="btnModePlayer" onclick="switchMode('player')">Игрок по нику</button>
+    <button type="button" class="mode-btn active" id="btnModeTanks">Топ техники</button>
+    <button type="button" class="mode-btn" id="btnModePlayer">Игрок по нику</button>
   </div>
 
-  <!-- РАЗДЕЛ 1: ТОП ТЕХНИКИ -->
   <div id="sectionTanks">
     <div class="controls">
-      <div class="tier-tabs glass">
-        <div class="tab active" onclick="setTier('all', this)">Все (X–XI)</div>
-        <div class="tab" onclick="setTier(10, this)">X уровень</div>
-        <div class="tab" onclick="setTier(11, this)">XI уровень</div>
+      <div class="tier-tabs glass" id="tierTabs">
+        <div class="tab active" data-tier="all">Все (X–XI)</div>
+        <div class="tab" data-tier="10">X уровень</div>
+        <div class="tab" data-tier="11">XI уровень</div>
       </div>
       <div class="row-filters">
-        <input type="text" id="search" placeholder="Поиск танка..." oninput="render()">
-        <select id="typeFilter" onchange="render()">
+        <input type="text" id="search" placeholder="Поиск танка...">
+        <select id="typeFilter">
           <option value="all">Все классы</option>
           <option value="ТТ">Тяжёлые (ТТ)</option>
           <option value="СТ">Средние (СТ)</option>
           <option value="ПТ">ПТ-САУ</option>
           <option value="ЛТ">Лёгкие (ЛТ)</option>
         </select>
-        <select id="sortBy" onchange="render()">
+        <select id="sortBy">
           <option value="dmg">По ср. урону</option>
           <option value="wr">По % побед</option>
           <option value="moe">По 3 отметкам</option>
         </select>
       </div>
     </div>
-
     <div class="list" id="tankList"></div>
   </div>
 
-  <!-- РАЗДЕЛ 2: ПОИСК ИГРОКА ПО НИКУ -->
   <div id="sectionPlayer" style="display:none;">
     <div class="player-box glass">
-      <div style="font-size:14px; color:var(--muted);">
-        Введите точный никнейм в «Мире Танков» (RU-регион), чтобы посмотреть статистику:
-      </div>
+      <div style="font-size:13px; color:var(--muted);">Введите никнейм игрока (RU-регион):</div>
       <div class="search-row">
-        <input type="text" id="nickInput" placeholder="Например: Straik, LeBwa..." onkeydown="if(event.key==='Enter') lookupPlayer()">
-        <button class="action-btn" onclick="lookupPlayer()">Найти</button>
+        <input type="text" id="nickInput" placeholder="Никнейм в игре...">
+        <button type="button" class="action-btn" id="btnFindPlayer">Найти</button>
       </div>
       <div class="chips" id="recentNicks"></div>
       <div id="playerResult"></div>
@@ -444,14 +183,14 @@
   </div>
 </div>
 
-<div class="tg-bottom-bar" id="browserBar">
-  <button class="tg-btn" onclick="refreshStats()">Обновить статистику</button>
+<div class="bottom-bar" id="browserBar">
+  <button type="button" class="tg-btn" id="btnRefresh">Обновить статистику</button>
 </div>
 
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+<div class="modal-bg" id="modalBg">
   <div class="modal">
-    <button class="close-btn" onclick="closeModal()">&times;</button>
-    <h2 id="mName" style="font-size:19px;"></h2>
+    <button type="button" class="close-btn" id="btnCloseModal">&times;</button>
+    <h2 id="mName" style="font-size:18px;"></h2>
     <div id="mMeta" style="font-size:13px; color:var(--muted); margin-top:4px;"></div>
     <div class="stats-grid">
       <div class="stat-box"><b id="mDmg"></b><span>Ср. урон</span></div>
@@ -469,12 +208,13 @@
     tg.expand();
     tg.MainButton.setText('Обновить статистику');
     tg.MainButton.show();
-    tg.MainButton.onClick(refreshStats);
+    tg.MainButton.onClick(() => refreshStats(false));
     if (tg.initData) document.getElementById('browserBar').style.display = 'none';
   }
 
   let currentTier = 'all';
   let lastUpdatedISO = new Date().toISOString();
+  let visibleTanks = [];
 
   let tanks = [
     { name: "BZT-70", tier: 11, type: "ТТ", nation: "Китай", dmg: 3120, wr: 54.4, moe: 5350, desc: "Тяжёлый танк XI уровня с рекордным разовым уроном." },
@@ -486,14 +226,6 @@
     { name: "Chieftain Mk. 6", tier: 10, type: "ТТ", nation: "Великобритания", dmg: 2610, wr: 53.8, moe: 4580, desc: "Британский тяжёлый танк с крепкой башней." },
     { name: "Leopard 1", tier: 10, type: "СТ", nation: "Германия", dmg: 2430, wr: 50.6, moe: 4280, desc: "Высокоточный немецкий средний танк." }
   ];
-
-  function switchMode(mode) {
-    document.getElementById('sectionTanks').style.display = mode === 'tanks' ? 'block' : 'none';
-    document.getElementById('sectionPlayer').style.display = mode === 'player' ? 'block' : 'none';
-    document.getElementById('btnModeTanks').classList.toggle('active', mode === 'tanks');
-    document.getElementById('btnModePlayer').classList.toggle('active', mode === 'player');
-    if (mode === 'player') renderRecentNicks();
-  }
 
   function updateCounterText() {
     const diffSec = Math.max(0, Math.floor((Date.now() - new Date(lastUpdatedISO).getTime()) / 1000));
@@ -507,30 +239,26 @@
     document.getElementById('updateTimer').textContent = `Обновлено: ${ago}`;
   }
 
-  async function refreshStats(silent = false) {
+  async function refreshStats(silent) {
     if (tg && tg.MainButton.isVisible) tg.MainButton.showProgress();
     try {
       const res = await fetch('tanks.json?v=' + Date.now());
       if (res.ok) {
         const data = await res.json();
-        if (data.tanks && data.tanks.length) tanks = data.tanks;
+        if (Array.isArray(data.tanks) && data.tanks.length) tanks = data.tanks;
         if (data.updated_iso) lastUpdatedISO = data.updated_iso;
       }
       render();
       updateCounterText();
-      if (!silent && tg && tg.showAlert) tg.showAlert(`Обновлено! Танков в базе: ${tanks.length}`);
+      if (!silent) {
+        if (tg && tg.showAlert) tg.showAlert(`База обновлена! Машин: ${tanks.length}`);
+        else alert(`База обновлена! Машин: ${tanks.length}`);
+      }
     } catch (e) {
       updateCounterText();
     } finally {
       if (tg && tg.MainButton.isVisible) tg.MainButton.hideProgress();
     }
-  }
-
-  function setTier(tier, el) {
-    currentTier = tier;
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-    render();
   }
 
   function render() {
@@ -539,19 +267,19 @@
     const sort = document.getElementById('sortBy').value;
     const labels = { dmg: 'ср. урон', wr: 'побед', moe: '3 отметки' };
 
-    const list = tanks
-      .filter(t => (currentTier === 'all' || t.tier === currentTier)
+    visibleTanks = tanks
+      .filter(t => (currentTier === 'all' || String(t.tier) === String(currentTier))
         && (type === 'all' || t.type === type)
-        && t.name.toLowerCase().includes(q))
-      .sort((a, b) => (b[sort] || 0) - (a[sort] || 0));
+        && String(t.name || '').toLowerCase().includes(q))
+      .sort((a, b) => (Number(b[sort]) || 0) - (Number(a[sort]) || 0));
 
-    document.getElementById('tankList').innerHTML = list.map((t, i) => {
+    document.getElementById('tankList').innerHTML = visibleTanks.map((t, i) => {
       const val = sort === 'wr' ? (t.wr + '%') : (t[sort] || '—');
       return `
-        <div class="tank-card glass" onclick='openModal(${JSON.stringify(t).replace(/'/g, "&#39;")})'>
+        <div class="tank-card glass" data-idx="${i}">
           <div class="rank ${i < 3 ? 'top3' : ''}">#${i + 1}</div>
           <div>
-            <div class="tank-title">${t.name} <span class="tier-badge">${t.tier === 11 ? 'XI' : 'X'}</span></div>
+            <div class="tank-title">${t.name} <span class="badge">${t.tier == 11 ? 'XI' : 'X'}</span></div>
             <div class="tank-sub">${t.type} · ${t.nation || ''}</div>
           </div>
           <div class="stat-main">
@@ -563,33 +291,136 @@
     }).join('');
   }
 
-  function openModal(t) {
+  function openModal(idx) {
+    const t = visibleTanks[idx];
+    if (!t) return;
     document.getElementById('mName').textContent = t.name;
     document.getElementById('mMeta').textContent = `${t.tier} уровень · ${t.type} · ${t.nation || ''}`;
     document.getElementById('mDmg').textContent = t.dmg || '—';
     document.getElementById('mWr').textContent = t.wr ? t.wr + '%' : '—';
     document.getElementById('mMoe').textContent = t.moe || '—';
-    document.getElementById('mDesc').textContent = t.desc || 'Описание отсутствует.';
+    document.getElementById('mDesc').textContent = t.desc || '';
     document.getElementById('modalBg').style.display = 'flex';
   }
 
-  function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
-
-  /* --- ПОИСК ИГРОКА ПО НИКУ --- */
-  function saveNick(nick) {
-    let list = JSON.parse(localStorage.getItem('mt_nicks') || '[]');
-    list = [nick, ...list.filter(n => n.toLowerCase() !== nick.toLowerCase())].slice(0, 5);
-    localStorage.setItem('mt_nicks', JSON.stringify(list));
-    renderRecentNicks();
-  }
-
   function renderRecentNicks() {
-    const list = JSON.parse(localStorage.getItem('mt_nicks') || '[]');
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('mt_nicks') || '[]'); } catch (e) {}
     document.getElementById('recentNicks').innerHTML = list.map(n =>
-      `<span class="chip" onclick="document.getElementById('nickInput').value='${n}'; lookupPlayer();">${n}</span>`
+      `<span class="chip" data-nick="${n}">${n}</span>`
     ).join('');
   }
 
   async function lookupPlayer(nickArg) {
     const input = document.getElementById('nickInput');
-    const nick = (ni
+    const nick = (nickArg || input.value).trim();
+    if (!nick) return;
+    input.value = nick;
+
+    try {
+      let list = JSON.parse(localStorage.getItem('mt_nicks') || '[]');
+      list = [nick, ...list.filter(n => n.toLowerCase() !== nick.toLowerCase())].slice(0, 5);
+      localStorage.setItem('mt_nicks', JSON.stringify(list));
+      renderRecentNicks();
+    } catch (e) {}
+
+    const box = document.getElementById('playerResult');
+    box.innerHTML = `<div style="font-size:13px; color:var(--muted);">Загружаем профиль <b>${nick}</b>...</div>`;
+
+    const kttcUrl = `https://kttc.ru/wot/ru/user/${encodeURIComponent(nick)}/`;
+    const lestaUrl = `https://tanki.su/ru/community/accounts/#wot&at_search=${encodeURIComponent(nick)}`;
+
+    let battles = '—', wr = '—', avgDmg = '—', wn8 = '—', parsedOk = false;
+    try {
+      const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(kttcUrl)}`);
+      if (res.ok) {
+        const data = await res.json();
+        const html = data.contents || '';
+        const wrM = html.match(/(\d{2}[.,]\d{1,2})\s*%/);
+        const wn8M = html.match(/WN8[^0-9]{0,25}(\d{3,4})/i);
+        const batM = html.match(/Бо[ёе]в[^0-9]{0,25}([\d\s]{3,10})/i);
+        const dmgM = html.match(/(?:Средний урон|Ср\. урон)[^0-9]{0,25}(\d{3,4})/i);
+        if (wrM) { wr = wrM[1].replace(',', '.') + '%'; parsedOk = true; }
+        if (wn8M) { wn8 = wn8M[1]; parsedOk = true; }
+        if (batM) battles = batM[1].trim();
+        if (dmgM) avgDmg = dmgM[1];
+      }
+    } catch (e) {}
+
+    box.innerHTML = `
+      <div class="player-card">
+        <div class="player-head">
+          <div>
+            <div style="font-size:17px; font-weight:700;">${nick}</div>
+            <div style="font-size:12px; color:var(--muted);">Регион: RU (Мир Танков)</div>
+          </div>
+          <div class="wn8-badge">WN8: ${wn8}</div>
+        </div>
+        <div class="p-grid">
+          <div class="p-stat"><b>${battles}</b><span>Боёв</span></div>
+          <div class="p-stat"><b>${wr}</b><span>Победы</span></div>
+          <div class="p-stat"><b>${avgDmg}</b><span>Ср. урон</span></div>
+        </div>
+        ${!parsedOk ? `<div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Откройте полную сводку игрока по кнопкам ниже:</div>` : ''}
+        <div class="ext-links">
+          <a class="ext-link" href="${kttcUrl}" target="_blank">Открыть KTTC</a>
+          <a class="ext-link" href="${lestaUrl}" target="_blank">Портал Tanki.su</a>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('btnModeTanks').addEventListener('click', () => {
+    document.getElementById('sectionTanks').style.display = 'block';
+    document.getElementById('sectionPlayer').style.display = 'none';
+    document.getElementById('btnModeTanks').classList.add('active');
+    document.getElementById('btnModePlayer').classList.remove('active');
+  });
+
+  document.getElementById('btnModePlayer').addEventListener('click', () => {
+    document.getElementById('sectionTanks').style.display = 'none';
+    document.getElementById('sectionPlayer').style.display = 'block';
+    document.getElementById('btnModePlayer').classList.add('active');
+    document.getElementById('btnModeTanks').classList.remove('active');
+    renderRecentNicks();
+  });
+
+  document.getElementById('tierTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    currentTier = tab.dataset.tier;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    render();
+  });
+
+  document.getElementById('search').addEventListener('input', render);
+  document.getElementById('typeFilter').addEventListener('change', render);
+  document.getElementById('sortBy').addEventListener('change', render);
+  document.getElementById('btnRefresh').addEventListener('click', () => refreshStats(false));
+  document.getElementById('btnFindPlayer').addEventListener('click', () => lookupPlayer());
+  document.getElementById('nickInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupPlayer(); });
+
+  document.getElementById('tankList').addEventListener('click', (e) => {
+    const card = e.target.closest('.tank-card');
+    if (card) openModal(Number(card.dataset.idx));
+  });
+
+  document.getElementById('recentNicks').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (chip) lookupPlayer(chip.dataset.nick);
+  });
+
+  document.getElementById('btnCloseModal').addEventListener('click', () => {
+    document.getElementById('modalBg').style.display = 'none';
+  });
+  document.getElementById('modalBg').addEventListener('click', (e) => {
+    if (e.target.id === 'modalBg') document.getElementById('modalBg').style.display = 'none';
+  });
+
+  render();
+  refreshStats(true);
+  setInterval(updateCounterText, 30000);
+</script>
+</body>
+</html>
